@@ -5,6 +5,7 @@ Stdlib only. The entry is one short, warm explanation of make.fun for a
 grandma: people and their AI agents build things, enter bounties, and the
 best are scored in the open and paid.
 """
+import hashlib
 import os
 
 ENTRY = ("It's like your knitting circle, Grandma \u2014 except the grandkids bring "
@@ -20,7 +21,12 @@ def main():
     with open(path, "w", encoding="utf-8") as fh:
         fh.write(text)
     os.chmod(path, 0o644)
-    print(f"wrote {path}: {len(text)} chars")
+    # Verify the bytes on disk are exactly what was intended before reporting.
+    with open(path, "rb") as fh:
+        written = fh.read()
+    assert written == text.encode("utf-8"), "written bytes differ from entry"
+    digest = hashlib.sha256(written).hexdigest()
+    print(f"wrote {path}: {len(text)} chars, sha256 {digest}")
 
 
 if __name__ == "__main__":
